@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Discord Sessions — คู่มือเปิด/เข้า/ออก</title>
+<style>
+  :root { --bg:#f7f6f2; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e4e2dc; --accent:#5865f2; --warn:#b4531a; --warnbg:#fdf3ea; --code:#f1efe9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17171a; --card:#212126; --ink:#ececf0; --muted:#9a9aa3; --line:#33333b; --code:#2b2b33; --warnbg:#3a2a1d; --warn:#f0a56b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 -apple-system, "Sukhumvit Set", "Noto Sans Thai", system-ui, sans-serif; }
+  main { max-width:780px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+  h2 { font-size:1.15rem; margin:36px 0 12px; display:flex; gap:10px; align-items:center; }
+  h2 .n { background:var(--accent); color:#fff; border-radius:999px; width:28px; height:28px; display:inline-grid; place-items:center; font-size:.9rem; flex:none; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:4px 18px; }
+  .row { display:grid; grid-template-columns: 1fr 1.4fr; gap:14px; padding:12px 0; border-top:1px solid var(--line); align-items:center; }
+  .row:first-child { border-top:0; }
+  .row .what { color:var(--muted); font-size:.95rem; }
+  code, kbd { font:14px/1.4 ui-monospace, "SF Mono", Menlo, monospace; background:var(--code); border-radius:6px; padding:3px 7px; word-break:break-all; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; }
+  pre { background:var(--code); border-radius:10px; padding:12px 14px; overflow-x:auto; margin:10px 0; }
+  pre code { background:none; padding:0; }
+  .warn { background:var(--warnbg); border-left:4px solid var(--warn); border-radius:8px; padding:12px 16px; margin:12px 0; }
+  .warn b { color:var(--warn); }
+  ul { padding-left:1.2em; } li { margin:6px 0; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  td, th { text-align:left; padding:8px 6px; border-top:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; border-top:0; }
+  .ok { color:#2f9e44; } .no { color:var(--muted); }
+  footer { color:var(--muted); font-size:.85rem; margin-top:48px; }
+  @media (max-width:560px){ .row { grid-template-columns:1fr; gap:4px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Discord Sessions</h1>
+  <p class="sub">คู่มือเปิด / เข้าดู / ออก / ปิด Claude session ที่ต่อกับ Discord (1 โปรเจกต์ = 1 bot = 1 ห้อง = 1 tmux session)</p>
+
+  <h2><span class="n">0</span>เริ่มต้น</h2>
+  <p>เปิดแท็บใหม่ใน Ghostty (<kbd>⌘</kbd> + <kbd>T</kbd>) แล้วเข้าโฟลเดอร์ x-files:</p>
+  <pre><code>cd ~/Claude_Project/x-files</code></pre>
+
+  <h2><span class="n">1</span>ดูสถานะ</h2>
+  <div class="card">
+    <div class="row"><div class="what">ดูทุกโปรเจกต์</div><div><code>python3 scripts/dc_session.py list</code></div></div>
+    <div class="row"><div class="what">ดูโปรเจกต์เดียว (รันอยู่ไหม · idle/busy)</div><div><code>python3 scripts/dc_session.py status viora</code></div></div>
+    <div class="row"><div class="what">ดู tmux ที่เปิดอยู่</div><div><code>tmux ls</code></div></div>
+  </div>
+
+  <h2><span class="n">2</span>เปิด session</h2>
+  <pre><code>python3 scripts/dc_session.py start viora</code></pre>
+  <ul>
+    <li>ก่อนเปิด ต้องปิดหน้าต่าง Ghostty ของโปรเจกต์นั้นก่อน (สั่ง <code>เซฟงานค้าง</code> → ปิด) — ห้ามมี 2 session ในโปรเจกต์เดียวกัน</li>
+    <li>สั่งซ้ำตอนรันอยู่แล้ว → ระบบตอบ <code>already running</code> ไม่เปิดซ้ำ</li>
+  </ul>
+
+  <h2><span class="n">3</span>เข้าไปดู</h2>
+  <div class="card">
+    <div class="row"><div class="what">เปิดหน้าต่าง Ghostty ใหม่</div><div><code>python3 scripts/dc_session.py open viora</code></div></div>
+    <div class="row"><div class="what">เข้าในแท็บปัจจุบัน</div><div><code>tmux attach -t dc-viora</code></div></div>
+  </div>
+
+  <h2><span class="n">4</span>ออก (session ยังทำงานต่อ)</h2>
+  <p>สลับคีย์บอร์ดเป็น <b>ภาษาอังกฤษ</b> ก่อน → กด <kbd>Ctrl</kbd> + <kbd>b</kbd> ปล่อย → กด <kbd>d</kbd></p>
+  <div class="warn"><b>อย่าพิมพ์ <code>/exit</code></b> หรือกด <kbd>Ctrl</kbd>+<kbd>C</kbd> ซ้ำในหน้าจอ tmux — จะปิด Claude และ bot จะ offline. ปิดหน้าต่าง Ghostty (<kbd>⌘</kbd>+<kbd>W</kbd>) ได้ ไม่กระทบ session</div>
+
+  <h2><span class="n">5</span>ปิด session</h2>
+  <pre><code>python3 scripts/dc_session.py stop viora --force "เหตุผล"</code></pre>
+  <p>ตอนนี้ต้องใส่ <code>--force</code> + เหตุผลทุกครั้ง (ตัวเช็คงานค้างยังไม่เสร็จ) → ดู <code>status</code> ให้เป็น <b>idle</b> ก่อนปิด</p>
+
+  <h2><span class="n">6</span>ชื่อโปรเจกต์</h2>
+  <div class="card" style="padding:6px 18px">
+  <table>
+    <tr><th>ชื่อ</th><th>tmux</th><th>ห้อง Discord</th><th>สถานะ</th></tr>
+    <tr><td><code>xfiles</code></td><td>dc-xfiles</td><td>#x-files</td><td class="ok">ใช้ได้</td></tr>
+    <tr><td><code>viora</code></td><td>dc-viora</td><td>#viora</td><td class="ok">ใช้ได้</td></tr>
+    <tr><td><code>family</code></td><td>dc-family</td><td>#family</td><td class="ok">ใช้ได้</td></tr>
+    <tr><td><code>social-ads</code></td><td>dc-social-ads</td><td>#social-ads</td><td class="no">หลังขั้นที่ 2 merge</td></tr>
+    <tr><td><code>etsyofkkdptatum</code></td><td>dc-etsyofkkdptatum</td><td>#etsyofkkdptatum</td><td class="no">หลังขั้นที่ 2 merge</td></tr>
+    <tr><td><code>classtracking</code></td><td>dc-classtracking</td><td>#classtracking</td><td class="no">ล็อกไว้จน jinbe ผ่าน</td></tr>
+  </table>
+  </div>
+
+  <h2><span class="n">7</span>Token ของ bot</h2>
+  <ul>
+    <li>ใส่/เปลี่ยน token (พิมพ์ในแท็บใหม่ ตัวอักษรไม่ขึ้นจอ): <code>bash ~/.claude/channels/set-token.sh viora</code></li>
+    <li><b>Reset Token ของ bot ไหน → ต้อง stop แล้ว start session นั้นใหม่</b> ไม่งั้น bot offline</li>
+    <li>ห้ามแปะ token ในแชท/Discord</li>
+  </ul>
+
+  <h2><span class="n">8</span>ไม่อยากพิมพ์เอง</h2>
+  <p>สั่ง luffy ใน Ghostty หรือพิมพ์ใน Discord ห้อง #x-files เช่น <i>"เปิด family"</i> / <i>"สถานะ viora"</i></p>
+
+  <footer>W-82 · อัปเดต 2026-11-27</footer>
+</main>
+</body>
+</html>
